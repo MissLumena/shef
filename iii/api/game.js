@@ -7,21 +7,39 @@ const CASES = require('./_cases');
 const SECRET = process.env.STATE_SECRET || 'dev-secret-change-me';
 // Провайдер модели: gemini (по умолчанию, есть бесплатный уровень), groq, openai (любой OpenAI-совместимый), anthropic
 const PROVIDER = (process.env.LLM_PROVIDER || 'gemini').toLowerCase();
-const KEY = process.env.LLM_API_KEY || process.env.GEMINI_API_KEY || process.env.GROQ_API_KEY || process.env.ANTHROPIC_API_KEY;
-const DEF_MODEL = { gemini: 'gemini-2.5-flash-lite', groq: 'llama-3.3-70b-versatile', openai: 'gpt-4o-mini', anthropic: 'claude-haiku-5-5' };
+const KEY =
+  process.env.LLM_API_KEY ||
+  process.env.GEMINI_API_KEY ||
+  process.env.GROQ_API_KEY ||
+  process.env.ANTHROPIC_API_KEY;
+const DEF_MODEL = {
+  gemini: 'gemini-2.5-flash-lite',
+  groq: 'llama-3.3-70b-versatile',
+  openai: 'gpt-4o-mini',
+  anthropic: 'claude-haiku-5-5',
+};
 const MODEL = process.env.LLM_MODEL || DEF_MODEL[PROVIDER];
-const BASE = process.env.LLM_BASE_URL || (PROVIDER === 'groq' ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1');
+const BASE =
+  process.env.LLM_BASE_URL ||
+  (PROVIDER === 'groq' ? 'https://api.groq.com/openai/v1' : 'https://api.openai.com/v1');
 
 // Возвращает сырой текст ответа модели. msgs: [{role:'user'|'assistant', content}]
 async function complete(system, msgs) {
+  if (process.versions && process.versions.electron) {
+    throw new Error('LLM disabled in desktop build');
+  }
   if (!KEY) throw new Error('LLM_API_KEY is not configured');
   let r, d;
   if (PROVIDER === 'gemini') {
     r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: 'POST', headers: { 'x-goog-api-key': KEY, 'content-type': 'application/json' },
+      method: 'POST',
+      headers: { 'x-goog-api-key': KEY, 'content-type': 'application/json' },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: msgs.map((m) => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.content }] })),
+        contents: msgs.map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          parts: [{ text: m.content }],
+        })),
         generationConfig: { maxOutputTokens: 300, responseMimeType: 'application/json', temperature: 0.8 },
       }),
     });
@@ -31,23 +49,37 @@ async function complete(system, msgs) {
   }
   if (PROVIDER === 'anthropic') {
     r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      method: 'POST',
+      headers: { 'x-api-key': KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
       body: JSON.stringify({ model: MODEL, max_tokens: 300, system, messages: msgs }),
     });
     if (!r.ok) throw new Error('api ' + r.status);
     d = await r.json();
     return (d.content || []).map((x) => x.text || '').join('');
   }
-  r = await fetch(BASE + '/chat/completions', { // groq / openai-совместимые
-    method: 'POST', headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 300, temperature: 0.8, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: system }, ...msgs] }),
+  r = await fetch(BASE + '/chat/completions', {
+    // groq / openai-совместимые
+    method: 'POST',
+    headers: { authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 300,
+      temperature: 0.8,
+      response_format: { type: 'json_object' },
+      messages: [{ role: 'system', content: system }, ...msgs],
+    }),
   });
   if (!r.ok) throw new Error('api ' + r.status);
   d = await r.json();
   return d.choices?.[0]?.message?.content || '';
 }
 const MAX_CHARS = 300;
-const DEF_STAGES = [[0, 'DENIAL'], [26, 'WAVERING'], [51, 'CRACKING'], [71, 'CONFESSION']];
+const DEF_STAGES = [
+  [0, 'DENIAL'],
+  [26, 'WAVERING'],
+  [51, 'CRACKING'],
+  [71, 'CONFESSION'],
+];
 const MOOD = { DENIAL: 'calm', WAVERING: 'nervous', CRACKING: 'scared', CONFESSION: 'broken' };
 const TROPHIES = {};
 Object.values(CASES).forEach((c) => c.trophy && (TROPHIES[c.trophy.id] = c.trophy));
@@ -63,19 +95,27 @@ const verify = (t) => {
     const ok = crypto.createHmac('sha256', SECRET).update(b).digest('base64url');
     if (m.length !== ok.length || !crypto.timingSafeEqual(Buffer.from(m), Buffer.from(ok))) return null;
     return JSON.parse(Buffer.from(b, 'base64url').toString());
-  } catch { return null; }
+  } catch {
+    return null;
+  }
 };
 
 // ---------- лимит по IP (в памяти; для продакшена замени на Upstash Redis) ----------
 const hits = new Map();
 const limited = (ip) => {
-  const now = Date.now(), arr = (hits.get(ip) || []).filter((t) => now - t < 600000);
-  arr.push(now); hits.set(ip, arr);
+  const now = Date.now(),
+    arr = (hits.get(ip) || []).filter((t) => now - t < 600000);
+  arr.push(now);
+  hits.set(ip, arr);
   return arr.length > 220;
 };
 
 // ---------- давление и стадии (считает сервер, не модель) ----------
-const isSub = (seq, arr) => { let i = 0; for (const x of arr) if (x === seq[i]) i++; return i === seq.length; };
+const isSub = (seq, arr) => {
+  let i = 0;
+  for (const x of arr) if (x === seq[i]) i++;
+  return i === seq.length;
+};
 const pressure = (su, s) => {
   let p = Math.min(su.chatCap ?? 20, ((s.n && s.n[su.id]) || 0) * 2);
   for (const id of s.ev) p += su.evGain[id] ?? 0;
@@ -83,14 +123,19 @@ const pressure = (su, s) => {
   if (su.combo) p = isSub(su.combo.seq, s.ev) ? p + su.combo.bonus : Math.min(p, su.combo.cap);
   return p;
 };
-const stageOf = (su, p) => (su.stages || DEF_STAGES).reduce((a, [min, name]) => (p >= min ? name : a), 'DENIAL');
+const stageOf = (su, p) =>
+  (su.stages || DEF_STAGES).reduce((a, [min, name]) => (p >= min ? name : a), 'DENIAL');
 
 const allEvidence = (c, s) => c.evidence.concat((s.tr || []).map((id) => TROPHIES[id]).filter(Boolean));
 
 // ---------- промт подозреваемого ----------
 const buildPrompt = (c, s, su, stage) => {
   const x = su.prompt;
-  const shown = s.ev.map((id) => allEvidence(c, s).find((e) => e.id === id)?.title).filter(Boolean).join(', ') || 'нет';
+  const shown =
+    s.ev
+      .map((id) => allEvidence(c, s).find((e) => e.id === id)?.title)
+      .filter(Boolean)
+      .join(', ') || 'нет';
   return `Ты играешь роль персонажа в детективной игре-допросе. Ты НЕ ассистент и не ИИ. Ты живой человек, которого допрашивает следователь. Никогда не выходи из роли. Отвечай по-русски.
 
 ## ТВОЙ ПЕРСОНАЖ
@@ -232,9 +277,22 @@ const fallbackReply = (su, stage, text, evidence, history) => {
 };
 
 const publicCase = (c, id, s) => ({
-  id, title: c.title, intro: c.intro, questions: c.questions, hint: c.hint,
-  suspects: c.suspects.map((u) => ({ id: u.id, name: u.name, short: u.short, initial: u.initial, gender: u.gender, avatar: u.avatar })),
-  evidence: allEvidence(c, s), options: c.verdict.options, last: !CASES[id + 1],
+  id,
+  title: c.title,
+  intro: c.intro,
+  questions: c.questions,
+  hint: c.hint,
+  suspects: c.suspects.map((u) => ({
+    id: u.id,
+    name: u.name,
+    short: u.short,
+    initial: u.initial,
+    gender: u.gender,
+    avatar: u.avatar,
+  })),
+  evidence: allEvidence(c, s),
+  options: c.verdict.options,
+  last: !CASES[id + 1],
 });
 
 module.exports = async (req, res) => {
@@ -245,9 +303,16 @@ module.exports = async (req, res) => {
 
   try {
     if (b.action === 'start') {
-      const id = Number(b.caseId) || 1, c = CASES[id];
+      const id = Number(b.caseId) || 1,
+        c = CASES[id];
       if (!c) return res.status(404).json({ error: 'Нет такого дела' });
-      const tr = id === 5 ? (Array.isArray(b.trophies) ? b.trophies : []).map(verify).filter((t) => t && TROPHIES[t.tr]).map((t) => t.tr) : [];
+      const tr =
+        id === 5
+          ? (Array.isArray(b.trophies) ? b.trophies : [])
+              .map(verify)
+              .filter((t) => t && TROPHIES[t.tr])
+              .map((t) => t.tr)
+          : [];
       const s = { id, left: c.questions, ev: [], con: [], n: {}, tr: [...new Set(tr)] };
       return res.json({ case: publicCase(c, id, s), left: s.left, token: sign(s) });
     }
@@ -260,14 +325,17 @@ module.exports = async (req, res) => {
     // --- вопрос / предъявление улики ---
     if (b.action === 'ask') {
       if (s.left <= 0) return res.status(400).json({ error: 'Вопросы кончились. Выноси вердикт.' });
-      let text = String(b.text || '').trim().slice(0, MAX_CHARS);
+      let text = String(b.text || '')
+        .trim()
+        .slice(0, MAX_CHARS);
       const ev = b.evidenceId && allEvidence(c, s).find((e) => e.id === b.evidenceId);
       if (ev) {
         if (!s.ev.includes(ev.id)) s.ev.push(ev.id);
         text = `Предъявляю улику «${ev.title}»: ${ev.text}` + (text ? ' ' + text : '');
       }
       if (!text) return res.status(400).json({ error: 'Пустой вопрос.' });
-      s.left -= 1; s.n[su.id] = (s.n[su.id] || 0) + 1;
+      s.left -= 1;
+      s.n[su.id] = (s.n[su.id] || 0) + 1;
 
       const stage = stageOf(su, pressure(su, s));
       const sys = buildPrompt(c, s, su, stage);
@@ -278,15 +346,29 @@ module.exports = async (req, res) => {
         out = await callModel(sys, hist, text);
         if (!out.reply) throw new Error('empty');
         if (leaked(out)) {
-          out = await callModel(sys + '\nВАЖНО: твоя прошлая реплика выдала лишнее. Ответь иначе, не раскрывая правду.', hist, text);
+          out = await callModel(
+            sys + '\nВАЖНО: твоя прошлая реплика выдала лишнее. Ответь иначе, не раскрывая правду.',
+            hist,
+            text
+          );
           if (leaked(out)) throw new Error('leak');
         }
-      } catch (e) {
-        const mentionedEvidence = ev || allEvidence(c, s).find((item) => text.toLowerCase().includes(item.title.toLowerCase()));
+      } catch {
+        const mentionedEvidence =
+          ev || allEvidence(c, s).find((item) => text.toLowerCase().includes(item.title.toLowerCase()));
         out = { reply: fallbackReply(su, stage, text, mentionedEvidence, hist), mood: MOOD[stage] };
       }
-      const mood = ['calm', 'nervous', 'angry', 'scared', 'broken'].includes(out.mood) ? out.mood : MOOD[stage];
-      return res.json({ reply: String(out.reply).slice(0, 700), mood, left: s.left, nervous: stage !== 'DENIAL', confessed: stage === 'CONFESSION', token: sign(s) });
+      const mood = ['calm', 'nervous', 'angry', 'scared', 'broken'].includes(out.mood)
+        ? out.mood
+        : MOOD[stage];
+      return res.json({
+        reply: String(out.reply).slice(0, 700),
+        mood,
+        left: s.left,
+        nervous: stage !== 'DENIAL',
+        confessed: stage === 'CONFESSION',
+        token: sign(s),
+      });
     }
 
     // --- «Опровергает»: заявление + улика ---
@@ -300,19 +382,32 @@ module.exports = async (req, res) => {
 
     // --- вердикт ---
     if (b.action === 'verdict') {
-      const v = c.verdict, proofs = [...new Set(b.proofs || [])].slice(0, 2);
+      const v = c.verdict,
+        proofs = [...new Set(b.proofs || [])].slice(0, 2);
       if (proofs.length !== 2) return res.status(400).json({ error: 'Нужно ровно 2 доказательства.' });
       const right = b.guilty === v.guilty;
       const strong = proofs.filter((p) => v.key.includes(p)).length >= 2;
       const result = !right ? 'wrong' : strong ? 'clean' : 'weak';
-      const title = { clean: 'Дело закрыто чисто', weak: 'Оправдан за недостатком улик', wrong: 'Не тот человек' }[result];
-      const text = (result === 'wrong' && v.debrief.wrongBy && v.debrief.wrongBy[b.guilty]) || v.debrief[result];
+      const title = {
+        clean: 'Дело закрыто чисто',
+        weak: 'Оправдан за недостатком улик',
+        wrong: 'Не тот человек',
+      }[result];
+      const text =
+        (result === 'wrong' && v.debrief.wrongBy && v.debrief.wrongBy[b.guilty]) || v.debrief[result];
       // трофей: награда за предъявленную в деле улику, пригодится в финале
       const trophy = c.trophy && s.ev.includes(c.trophy.needs) ? sign({ tr: c.trophy.id }) : null;
-      return res.json({ result, title, text, trace: v.debrief.trace, trophy, next: CASES[s.id + 1] ? s.id + 1 : null });
+      return res.json({
+        result,
+        title,
+        text,
+        trace: v.debrief.trace,
+        trophy,
+        next: CASES[s.id + 1] ? s.id + 1 : null,
+      });
     }
     return res.status(400).json({ error: 'Неизвестное действие' });
-  } catch (e) {
+  } catch {
     return res.status(500).json({ error: 'Сервер споткнулся. Попробуй ещё раз.' });
   }
 };

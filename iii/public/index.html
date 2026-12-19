@@ -56,7 +56,10 @@ transition:transform .18s,filter .18s}
 .case-art{display:block;height:58px;margin:7px auto 6px;font-size:44px;line-height:58px;filter:sepia(.25) saturate(.7)}
 .back-menu{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;padding:.45em .75em;background:transparent;color:var(--paper);border:1px solid var(--mute);font-size:.9em}
 .back-menu.dark{color:var(--ink);border-color:#22302955}
+.about-link{position:absolute;z-index:3;top:18px;right:20px;padding:8px 14px;border:1px solid #d5a85f;border-radius:4px;background:#171320bb;color:#f2d6a5;font-size:.9rem;text-decoration:none}
+.about-link:hover{background:#33243a}
 @media(max-width:760px){.case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.case-card:last-child{grid-column:1/-1}.case-card{min-height:190px}}
+@media(max-width:760px){.about-link{position:relative;top:auto;right:auto;display:flex;width:max-content;margin:-8px auto 16px}}
 .note{background:#f1e68d;color:var(--ink);padding:10px 12px;margin:8px 0;border-radius:2px;font-size:.95em;transform:rotate(-.6deg)}
 .sus{padding:8px 0;border-top:1px solid #0003}
 #room.on{max-width:1180px;display:grid;grid-template-columns:210px minmax(360px,1fr) 300px;gap:14px;align-items:start}
@@ -242,7 +245,7 @@ linear-gradient(145deg,#e7d5b2,#cfba90);color:#2a211e;max-height:calc(100vh - 56
 radial-gradient(ellipse at 3% 28%,#d89b5530,transparent 24%),
 radial-gradient(ellipse at 94% 24%,#77579535,transparent 22%),
 linear-gradient(180deg,#191320 0 68%,#302029 69%,#100e15 100%)}
-.brief-room{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#191320 url('/brief-reference.png') center center/cover no-repeat}
+.brief-room{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#191320 url('./brief-reference.png') center center/cover no-repeat}
 #brief .folder{position:absolute;z-index:1;left:15.7%;top:7%;width:min(800px,58.6vw);max-width:800px;height:auto;min-height:86vh;margin:0;padding:128px 64px 18px 84px;overflow:visible;
 background:
 repeating-linear-gradient(2deg,transparent 0 8px,#664c350b 9px 10px),
@@ -283,7 +286,7 @@ transform:rotate(-2deg)}
 @media(max-width:760px){#brief.on{min-height:100vh;padding:58px 14px 28px;align-items:flex-start}#brief .brief-return{top:12px;left:14px;padding:8px 12px}#brief .folder{position:relative;left:auto;top:auto;width:100%;height:auto;margin:16px 0 0;padding:88px 22px 28px;min-height:0;transform:none}#brief .folder>.stamp{top:26px;right:94px;padding:4px 8px;font-size:1.05rem}.folder-seal{top:20px;right:16px;width:58px;height:58px}.folder-pin{left:14px;top:23px;width:15px;height:15px}#brief #bi{font-size:1.08rem}#brief #bs .sus{gap:8px;flex-wrap:wrap;padding:7px 9px}#brief #bs .sus::before{left:58px;right:0;top:8px;bottom:8px}#brief #bs .sus-avatar{width:48px;height:48px}#brief #bs .sus span{flex:1;min-width:0}#brief .note{grid-template-columns:38px 1fr;padding:9px 10px;font-size:.97rem}.note-icon{width:32px;height:32px;font-size:1.55rem}#brief #enter{font-size:1.1rem}}
 @media(max-width:390px){#brief .folder>.stamp{right:82px;font-size:.9rem}#brief .brief-return{font-size:.82rem}#brief #bt::before{margin-right:7px}}
 @media(min-width:761px){
-#start{width:100%;height:100vh;min-height:0;max-width:none;margin:0;padding:0;overflow:hidden;background:#171320 url('/menu-reference.png') center center/100% 100% no-repeat}
+#start{width:100%;height:100vh;min-height:0;max-width:none;margin:0;padding:0;overflow:hidden;background:#171320 url('./menu-reference.png') center center/100% 100% no-repeat}
 #start>.hero-scene{display:none}
 #start>.hero-copy,#start .case-menu-title{position:absolute;width:1px;height:1px;min-height:0;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
 #start .case-menu{position:absolute;inset:0;z-index:1;max-width:none;margin:0;padding:0;pointer-events:none}
@@ -351,7 +354,7 @@ linear-gradient(145deg,#f5e8ce,#e1cda5);border-color:#a88a5e;box-shadow:0 4px 9p
 @media(max-width:900px){#room.on{grid-template-columns:minmax(150px,.65fr) minmax(0,1.8fr);gap:12px;padding:18px}#room .side{grid-column:1/-1;max-height:none}}
 @media(max-width:680px){#room.on{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}#room .suspect-panel{min-height:370px}.dialogue-panel{min-height:0}.side{grid-column:auto}.log{height:42vh;min-height:260px}}
 @media(min-width:901px){
-#room.on{display:block;width:min(100vw,133.333vh);height:100vh;min-height:0;max-width:none;margin:0 auto;padding:0;overflow:hidden;background:#1a1424 url('/room-reference.png') center center/100% 100% no-repeat}
+#room.on{display:block;width:min(100vw,133.333vh);height:100vh;min-height:0;max-width:none;margin:0 auto;padding:0;overflow:hidden;background:#1a1424 url('./room-reference.png') center center/100% 100% no-repeat}
 #room .suspect-panel,#room .dialogue-panel,#room .side{position:absolute;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
 #room .suspect-panel{left:4.4%;top:16.2%;width:17.6%;height:66.5%;min-height:0}
 #room .suspect-panel::before,#room .suspect-panel::after,#room .dialogue-panel::after,#room .side::after{display:none}
@@ -392,12 +395,13 @@ linear-gradient(145deg,#f5e8ce,#e1cda5);border-color:#a88a5e;box-shadow:0 4px 9p
 #room #pins{position:absolute;left:5%;right:4%;top:91%;height:7%;overflow:auto;background:#f1dfbf;color:#634a35;font: .62rem/1.25 var(--serif)}
 }
 body.room-open{isolation:isolate;background:#171320}
-body.room-open::before{display:block;inset:-16px;opacity:.68;filter:blur(12px) brightness(.38);background:#171320 url('/room-reference.png') center center/cover no-repeat}
+body.room-open::before{display:block;inset:-16px;opacity:.68;filter:blur(12px) brightness(.38);background:#171320 url('./room-reference.png') center center/cover no-repeat}
 </style>
 </head>
 <body>
 
 <section class="screen on" id="start">
+  <a class="about-link" href="./about.html">Об игре</a>
   <div class="hero-scene" aria-hidden="true">
     <div class="scene-window"><i></i></div>
     <div class="desk-lamp"><span></span></div>
@@ -493,12 +497,53 @@ let SU = {}, act = '', pins = [], sel = -1, busy = false, hinted = false, pickG 
 const show = (id) => { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); document.body.classList.toggle('room-open', id === 'room'); window.scrollTo(0, 0); };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 async function api(body, reportErrors = true) {
+  if (window.shefDesktop) {
+    const result = await window.shefDesktop.action(body);
+    if (!result.ok) {
+      if (reportErrors) sys(result.data.error || 'Ошибка офлайн-движка.');
+      return null;
+    }
+    return result.data;
+  }
   try {
     const r = await fetch('/api/game', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Ошибка');
     return d;
   } catch (e) { if (reportErrors) sys(e.message || 'Нет связи с сервером. Проверь интернет.'); return null; }
+}
+
+async function persistSave(extra = {}) {
+  const save = {
+    cur,
+    token,
+    left,
+    pins,
+    trophies,
+    results,
+    next,
+    updatedAt: Date.now(),
+    ...extra,
+  };
+  if (window.shefDesktop) await window.shefDesktop.writeSave(save);
+  else localStorage.setItem('shef-save', JSON.stringify(save));
+  await recordSteamProgress();
+}
+
+async function recordSteamProgress() {
+  if (!window.shefDesktop) return;
+  await window.shefDesktop.recordSteamProgress({
+    completed: results.filter(Boolean).length,
+    clean: results.filter((value) => value === 'clean').length,
+    results,
+  });
+}
+
+async function initSteamUi() {
+  if (!window.shefDesktop) return;
+  await window.shefDesktop.setSteamPresence('В главном меню');
+  const status = await window.shefDesktop.steamStatus();
+  if (!status.connected) console.warn('Steam integration unavailable:', status.error);
 }
 function sys(t, sid) {
   const log = (SU[sid || act] || {}).log; if (!log) return alert(t);
@@ -507,6 +552,7 @@ function sys(t, sid) {
 
 async function startCase(id) {
   cur = id;
+  if (window.shefDesktop) await window.shefDesktop.setSteamPresence(`Разбирает дело ${id}: ${CASE_CARDS[id - 1]?.[0] || ''}`);
   const trophyList = Object.values(trophies);
   const cacheKey = id + ':' + trophyList.join('|');
   let d = startCache.get(cacheKey);
@@ -540,6 +586,7 @@ async function startCase(id) {
     }
   });
   $('left').textContent = left; renderEv(); renderPins(); pickSuspect(G.suspects[0].id); show('brief');
+  await persistSave();
 }
 function pickSuspect(id) {
   act = id; const s = SU[id];
@@ -564,7 +611,7 @@ function renderInterrogationScene(user) {
   box.innerHTML = '';
   suspect = el('div', 'suspect-person');
   const gender = user.gender || (FEMALE_SUSPECTS.has(user.id) ? 'female' : 'male');
-  const portrait = gender === 'female' ? '/avatars/anime-female-reference.png' : '/avatars/anime-male-reference.png';
+  const portrait = gender === 'female' ? './avatars/anime-female-reference.png' : './avatars/anime-male-reference.png';
   suspect.append(createAvatar(user, 'scene-avatar', portrait));
   suspect.append(el('span', 'suspect-name', user.name));
   box.append(suspect);
@@ -633,6 +680,7 @@ async function ask(text, evidenceId) {
   if (d.confessed) sys('Он сломался. Но в чём именно он признался?', sid);
   if (!hinted && left <= G.questions * 0.4) { hinted = true; sys('Подсказка: ' + G.hint, sid); }
   if (left <= 0) sys('Вопросы кончились. Выноси вердикт.', sid);
+  await persistSave();
 }
 async function link(evidenceId) {
   if (sel < 0) return sys('Сначала выбери заявление в блокноте.');
@@ -642,6 +690,7 @@ async function link(evidenceId) {
   token = d.token;
   if (d.ok) { p.ok = true; sys('Принято. Противоречие засчитано.'); sel = -1; renderPins(); }
   else sys('Мимо. Эта улика не опровергает это заявление.');
+  await persistSave();
 }
 
 const CASE_CARDS = [
@@ -679,10 +728,38 @@ if ('requestIdleCallback' in window) {
 } else {
   window.setTimeout(prefetchCases, 300);
 }
+window.setTimeout(restoreSave, 500);
+window.setTimeout(initSteamUi, 500);
 $('enter').onclick = () => { show('room'); sys('Допрос начался.'); };
 document.querySelectorAll('[data-menu]').forEach((button) => {
   button.onclick = () => show('start');
 });
+
+async function restoreSave() {
+  let save = null;
+  if (window.shefDesktop) save = await window.shefDesktop.loadSave();
+  else {
+    try { save = JSON.parse(localStorage.getItem('shef-save') || 'null'); } catch { save = null; }
+  }
+  if (!save || !CASESaveValid(save)) return;
+
+  cur = save.cur;
+  trophies = save.trophies || {};
+  results = save.results || [];
+  next = save.next || null;
+  await startCase(cur);
+  token = save.token || token;
+  left = save.left ?? left;
+  pins = Array.isArray(save.pins) ? save.pins : [];
+  $('left').textContent = left;
+  renderPins();
+  await persistSave();
+}
+
+function CASESaveValid(save) {
+  return Number.isInteger(save.cur) && save.cur >= 1 && save.cur <= CASE_CARDS.length;
+}
+
 // вердикт
 const chk = () => { $('close').disabled = !(pickG && pickP.size === 2); };
 $('toVerdict').onclick = () => {
@@ -713,6 +790,8 @@ $('close').onclick = async () => {
       (results[4] === 'clean' ? 'Мастер пойман, цепочка завербованных разорвана.' : 'Мастер ушёл. Переиграй финал и сравни улики из прошлых дел.');
   }
   show('debrief');
+  await persistSave();
+  if (window.shefDesktop) await window.shefDesktop.setSteamPresence(next ? `Завершено дело ${cur}` : 'Кампания завершена');
 };
 $('again').onclick = () => startCase(cur);
 $('nextCase').onclick = () => startCase(next);

@@ -1,1 +1,53 @@
-{ "name": "shef", "version": "1.0.0", "private": true, "engines": { "node": ">=18" } }
+{
+  "name": "shef",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Офлайн детективная игра-допрос",
+  "author": "MissLumena",
+  "main": "desktop/main.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "electron .",
+    "build": "node desktop/prepare-steam-runtime.js && electron-builder --win",
+    "build:portable": "node desktop/prepare-steam-runtime.js && electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.misslumena.shef",
+    "productName": "Shef",
+    "files": [
+      "desktop/**/*",
+      "public/**/*",
+      "api/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      "steam_appid.txt",
+      "steam-runtime"
+    ],
+    "extraFiles": [
+      "steam_api64.dll"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "steamworks.js": "^0.4.0"
+  }
+}
